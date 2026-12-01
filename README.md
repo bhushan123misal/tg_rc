@@ -25,6 +25,8 @@ There are two ways to use it:
   run             launcher: uses the bundled Python environment
   .venv/          Python environment (pyte, for rendering the screen)
   .venv-voice/    faster-whisper, for voice notes (optional)
+  .env            your bot token and chat id (private, not in git)
+  .env.example    template for .env, with how to get each value
   README.md       this file
 ```
 
@@ -39,18 +41,24 @@ Always start it with `./run` so it uses the right Python.
 1. In Telegram, open **@BotFather** and send `/newbot`. Copy the token it gives you.
 2. Open your new bot and press **Start**. A bot can't message you until you've done this.
 
-### 2. Fill in the SETTINGS block
+### 2. Add your token and chat id
 
-At the top of `tg_rc.py`:
+Copy the example file and fill it in. `.env.example` explains how to get each value.
 
-```python
-TELEGRAM_BOT_TOKEN = "123456:ABC..."   # from @BotFather
-TELEGRAM_CHAT_ID   = "123456789"       # your Telegram user id
+```sh
+cp .env.example .env
 ```
 
-Don't know your id? Leave `TELEGRAM_CHAT_ID` empty, run `./run`, and message the bot. It replies with your id.
+```sh
+TELEGRAM_BOT_TOKEN=123456:ABC...   # from @BotFather
+TELEGRAM_CHAT_ID=123456789         # your Telegram user id
+```
 
-There must be **only one** line for each of these two settings. If there are two, the lower one wins.
+Git ignores `.env`, so your token stays off GitHub. Anyone with the token can control the bot, and the bot can type into your terminal, so never commit it.
+
+Don't know your id? Leave `TELEGRAM_CHAT_ID` out, run `./run`, and message the bot. It replies with your id.
+
+You can also set these as environment variables, or fill them in the SETTINGS block at the top of `tg_rc.py`. The SETTINGS block wins over environment variables, and environment variables win over `.env`. Keep real values out of `tg_rc.py` if you push it anywhere.
 
 Optional settings (an empty value uses the default):
 

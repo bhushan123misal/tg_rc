@@ -2,7 +2,9 @@
 
 # ============================== SETTINGS ==============================
 # Fill these in once and just run `python3 tg_rc.py claude`.
-# Anything left empty falls back to the environment variable of the same name.
+# Anything left empty falls back to the environment variable of the same name,
+# then to a NAME=value line in a .env file next to this script. Git ignores .env,
+# so the token and chat id are best kept there rather than here.
 TELEGRAM_BOT_TOKEN = ""   # token from @BotFather (required)
 TELEGRAM_CHAT_ID = ""     # your chat id; leave empty once and the bot will tell you yours
 RC_SETTLE = ""            # seconds output must be quiet before sending (default 2)
@@ -124,8 +126,30 @@ except ImportError:
     pyte = None
 
 
+def _load_dotenv():
+    """Fill missing env vars from NAME=value lines in .env next to this script."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")) as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    for line in lines:
+        name, sep, value = line.strip().partition("=")
+        if sep and name and not name.startswith("#"):
+            value = value.strip()
+            quote = value[:1]
+            if quote in ("'", '"') and quote in value[1:]:
+                value = value[1:value.index(quote, 1)]
+            else:
+                value = re.split(r"\s#", value, maxsplit=1)[0].strip()  # drop a trailing "# comment"
+            os.environ.setdefault(name.strip(), value)
+
+
+_load_dotenv()
+
+
 def _setting(name, value, default=""):
-    """Value from the SETTINGS block at the top, else the env var, else default."""
+    """Value from the SETTINGS block at the top, else the env var (or .env), else default."""
     value = str(value).strip()
     return value or os.environ.get(name, "").strip() or default
 
