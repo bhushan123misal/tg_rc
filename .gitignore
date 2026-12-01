@@ -1,0 +1,11 @@
+# Private settings (bot token, chat id)
+.env
+
+# Local Python environments
+.venv/
+.venv-voice/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
